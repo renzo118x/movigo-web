@@ -44,14 +44,15 @@
     </div>
     <div style="flex:1 1 420px;min-width:300px;max-width:520px;background:#fff;border:1px solid #E3E6EC;border-radius:18px;padding:32px">
       <form id="contactForm" style="display:flex;flex-direction:column;gap:18px" onsubmit="return handleContactSubmit(event)">
-        <div><label>Tipo de solicitud</label><select><option>Quiero ser anfitrión (registrar vehículos)</option><option>Soy una empresa y necesito vehículos</option></select></div>
-        <div><label>Nombre de la empresa</label><input type="text" placeholder="Nombre legal de tu empresa" required></div>
-        <div><label>Nombre de contacto</label><input type="text" placeholder="Nombre completo" required></div>
-        <div><label>Correo corporativo</label><input type="email" placeholder="nombre@empresa.com" required></div>
-        <div><label>Industria</label><select><option>Construction</option><option>Data Centers</option><option>Telecom</option><option>Utilities</option><option>Engineering</option><option>Logistics</option><option>Industrial Services</option></select></div>
-        <div><label>Mensaje (opcional)</label><textarea rows="3" placeholder="Cuéntanos sobre tu necesidad"></textarea></div>
-        <button type="submit" class="btn-solid" style="background:#FF7A45;color:#fff;font-weight:700;font-size:15px;padding:14px 26px;border-radius:9px;text-align:center;border:0;cursor:pointer;font-family:inherit">Enviar solicitud</button>
+        <div><label>Tipo de solicitud</label><select id="cfTipo"><option>Quiero ser anfitrión (registrar vehículos)</option><option>Soy una empresa y necesito vehículos</option></select></div>
+        <div><label>Nombre de la empresa</label><input id="cfEmpresa" type="text" placeholder="Nombre legal de tu empresa" required></div>
+        <div><label>Nombre de contacto</label><input id="cfContacto" type="text" placeholder="Nombre completo" required></div>
+        <div><label>Correo corporativo</label><input id="cfEmail" type="email" placeholder="nombre@empresa.com" required></div>
+        <div><label>Industria</label><select id="cfIndustria"><option>Construction</option><option>Data Centers</option><option>Telecom</option><option>Utilities</option><option>Engineering</option><option>Logistics</option><option>Industrial Services</option></select></div>
+        <div><label>Mensaje (opcional)</label><textarea id="cfMensaje" rows="3" placeholder="Cuéntanos sobre tu necesidad"></textarea></div>
+        <button type="submit" id="cfSubmitBtn" class="btn-solid" style="background:#FF7A45;color:#fff;font-weight:700;font-size:15px;padding:14px 26px;border-radius:9px;text-align:center;border:0;cursor:pointer;font-family:inherit">Enviar solicitud</button>
         <div id="contactNote" style="display:none;background:#F6F7FA;color:#6B7483;font-size:12.5px;border-radius:8px;padding:10px 12px;text-align:center">Gracias por tu interés. Un asesor de MoviGo se pondrá en contacto contigo.</div>
+        <div id="contactErr" style="display:none;background:#FDE8E8;color:#B91C1C;font-size:12.5px;border-radius:8px;padding:10px 12px;text-align:center">No se pudo enviar tu solicitud. Intenta de nuevo en unos minutos.</div>
       </form>
     </div>
   </section>
@@ -78,10 +79,34 @@
 </div>
 <script src="js/main.js"></script>
 <script>
-  function handleContactSubmit(e){
+  // URL del backend de MoviGo que recibe las solicitudes del formulario de Contacto.
+  // Cámbiala cuando despliegues el backend (ver movigo-app/README.md).
+  const MOVIGO_API = 'https://app.gomovigo.com';
+
+  async function handleContactSubmit(e){
     e.preventDefault();
-    document.getElementById('contactNote').style.display='block';
-    e.target.reset();
+    const btn=document.getElementById('cfSubmitBtn');
+    const note=document.getElementById('contactNote');
+    const err=document.getElementById('contactErr');
+    note.style.display='none';err.style.display='none';
+    const payload={
+      empresa:document.getElementById('cfEmpresa').value.trim(),
+      contacto:document.getElementById('cfContacto').value.trim(),
+      email:document.getElementById('cfEmail').value.trim(),
+      industria:document.getElementById('cfIndustria').value,
+      mensaje:(document.getElementById('cfTipo').value+(document.getElementById('cfMensaje').value?(' — '+document.getElementById('cfMensaje').value):''))
+    };
+    btn.disabled=true;btn.textContent='Enviando…';
+    try{
+      const r=await fetch(MOVIGO_API+'/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      if(!r.ok)throw new Error('bad response');
+      note.style.display='block';
+      e.target.reset();
+    }catch(ex){
+      err.style.display='block';
+    }finally{
+      btn.disabled=false;btn.textContent='Enviar solicitud';
+    }
     return false;
   }
 </script>
