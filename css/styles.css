@@ -1,0 +1,20 @@
+body{margin:0;background:#F6F7FA}
+a{color:#118C8C;text-decoration:none}
+a:hover{color:#0B1220}
+.navlink:hover{color:#1BAFAE !important}
+.btn-solid:hover{background:#FF8A5C !important}
+.btn-outline:hover{background:#0B1220 !important;color:#fff !important;border-color:#0B1220 !important}
+.valcard{transition:transform .15s ease, box-shadow .15s ease}
+.valcard:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(11,18,32,0.09)}
+.eco-col{transition:transform .15s ease, box-shadow .15s ease}
+.eco-col:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(11,18,32,0.09)}
+
+.login-overlay{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(11,18,32,.55);
+  backdrop-filter:blur(3px);
+  align-items:center;justify-content:center;
+  z-index:50;padding:16px;
+}
+.login-overlay.open{display:flex}
