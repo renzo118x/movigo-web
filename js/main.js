@@ -1,3 +1,5 @@
+var MOVIGO_API = 'https://ybmg0y2bsh.c24.airoapp.ai';
+
 function openLogin(){
   var el = document.getElementById('loginModal');
   if (el) el.classList.add('open');
@@ -5,4 +7,47 @@ function openLogin(){
 function closeLogin(){
   var el = document.getElementById('loginModal');
   if (el) el.classList.remove('open');
+}
+function toggleLoginPass(btn){
+  var input = document.getElementById('loginPass');
+  if (!input) return;
+  if (input.type === 'password') {
+    input.type = 'text';
+    if (btn) btn.textContent = 'Ocultar';
+  } else {
+    input.type = 'password';
+    if (btn) btn.textContent = 'Ver';
+  }
+}
+async function doLogin(){
+  var userEl = document.getElementById('loginUser');
+  var passEl = document.getElementById('loginPass');
+  var errEl = document.getElementById('loginError');
+  var btn = document.getElementById('loginSubmitBtn');
+  if (!userEl || !passEl) return;
+  if (errEl) errEl.style.display = 'none';
+  var user = userEl.value.trim();
+  var pass = passEl.value;
+  if (!user || !pass) {
+    if (errEl) { errEl.textContent = 'Completa usuario y contraseña.'; errEl.style.display = 'block'; }
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = 'Entrando…'; }
+  try {
+    var r = await fetch(MOVIGO_API + '/api/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user: user, pass: pass })
+    });
+    if (r.ok) {
+      window.location.href = MOVIGO_API + '/admin/';
+      return;
+    }
+    if (errEl) { errEl.textContent = 'Usuario o contraseña incorrectos.'; errEl.style.display = 'block'; }
+  } catch (e) {
+    if (errEl) { errEl.textContent = 'No se pudo conectar con la plataforma.'; errEl.style.display = 'block'; }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+  }
 }
