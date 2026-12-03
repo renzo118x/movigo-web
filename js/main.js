@@ -13,10 +13,10 @@ function toggleLoginPass(btn){
   if (!input) return;
   if (input.type === 'password') {
     input.type = 'text';
-    if (btn) btn.textContent = 'Ocultar';
+    if (btn) btn.textContent = 'Hide';
   } else {
     input.type = 'password';
-    if (btn) btn.textContent = 'Ver';
+    if (btn) btn.textContent = 'Show';
   }
 }
 async function doLogin(){
@@ -29,10 +29,10 @@ async function doLogin(){
   var user = userEl.value.trim();
   var pass = passEl.value;
   if (!user || !pass) {
-    if (errEl) { errEl.textContent = 'Completa usuario y contraseña.'; errEl.style.display = 'block'; }
+    if (errEl) { errEl.textContent = 'Please enter your username and password.'; errEl.style.display = 'block'; }
     return;
   }
-  if (btn) { btn.disabled = true; btn.textContent = 'Entrando…'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Logging in…'; }
   try {
     var r = await fetch(MOVIGO_API + '/api/login', {
       method: 'POST',
@@ -44,10 +44,10 @@ async function doLogin(){
       window.location.href = MOVIGO_API + '/admin/';
       return;
     }
-    if (errEl) { errEl.textContent = 'Usuario o contraseña incorrectos.'; errEl.style.display = 'block'; }
+    if (errEl) { errEl.textContent = 'Incorrect username or password.'; errEl.style.display = 'block'; }
   } catch (e) {
-    if (errEl) { errEl.textContent = 'No se pudo conectar con la plataforma.'; errEl.style.display = 'block'; }
+    if (errEl) { errEl.textContent = 'Could not connect to the platform.'; errEl.style.display = 'block'; }
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Entrar'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Log in'; }
   }
 }
